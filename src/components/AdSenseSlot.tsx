@@ -1,26 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Script from "next/script";
-
-interface AdSenseScriptProps {
-  publisherId: string;
-}
-
-export function AdSenseScript({ publisherId }: AdSenseScriptProps) {
-  return (
-    <Script
-      id="formfit-adsense-script"
-      async
-      strategy="afterInteractive"
-      src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(publisherId)}`}
-      crossOrigin="anonymous"
-      onError={() => {
-        // Ad blockers or network failures must never interfere with FormFit tools.
-      }}
-    />
-  );
-}
 
 interface AdSenseSlotProps {
   publisherId: string | null;

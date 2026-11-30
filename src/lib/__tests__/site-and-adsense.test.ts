@@ -40,19 +40,25 @@ describe("site-config and adsense configuration", () => {
   it("keeps AdSense verification separate from ad rendering and rejects placeholders", () => {
     expect(isValidPublisherId("ca-pub-0000000000000000")).toBe(false);
     expect(isValidPublisherId("ca-pub-1234567890123456")).toBe(false);
-    expect(isValidPublisherId("ca-pub-9876543210987654")).toBe(true);
+    expect(isValidPublisherId("ca-pub-2616048279001443")).toBe(true);
 
-    process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID = "ca-pub-9876543210987654";
-    process.env.NEXT_PUBLIC_ADSENSE_ENABLE_ADS = "false";
-    const verificationOnly = getAdSenseConfig();
-    expect(verificationOnly.publisherId).toBe("ca-pub-9876543210987654");
-    expect(verificationOnly.adsEnabled).toBe(false);
+    // Defaults to authorized publisher ID for verification only (adsEnabled=false)
+    delete process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID;
+    delete process.env.NEXT_PUBLIC_ADSENSE_ENABLE_ADS;
+    const defaultConfig = getAdSenseConfig();
+    expect(defaultConfig.publisherId).toBe("ca-pub-2616048279001443");
+    expect(defaultConfig.adsEnabled).toBe(false);
 
+    // Can be explicitly disabled
+    process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID = "off";
+    expect(getAdSenseConfig().publisherId).toBeNull();
+
+    process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID = "ca-pub-2616048279001443";
     process.env.NEXT_PUBLIC_ADSENSE_ENABLE_ADS = "true";
     process.env.ADSENSE_ADS_TXT =
-      "google.com, pub-9876543210987654, DIRECT, f08c47fec0942fa0";
+      "google.com, pub-2616048279001443, DIRECT, f08c47fec0942fa0";
     const enabled = getAdSenseConfig();
     expect(enabled.adsEnabled).toBe(true);
-    expect(enabled.adsTxtContent).toContain("pub-9876543210987654");
+    expect(enabled.adsTxtContent).toContain("pub-2616048279001443");
   });
 });

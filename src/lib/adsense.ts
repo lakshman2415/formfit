@@ -7,6 +7,10 @@
 const VALID_PUBLISHER_ID = /^ca-pub-\d{10,20}$/;
 const PLACEHOLDER_PUB_PATTERN = /(0{6,}|123456|xxxx|placeholder)/i;
 
+// Authorized FormFit AdSense publisher ID provided by the account holder.
+// Env var NEXT_PUBLIC_ADSENSE_PUBLISHER_ID overrides this (set to "off" to disable).
+const AUTHORIZED_PUBLISHER_ID = "ca-pub-2616048279001443";
+
 export interface AdSenseConfig {
   /** Validated ca-pub-... ID for verification meta tag and script, or null if unconfigured. */
   publisherId: string | null;
@@ -26,7 +30,11 @@ export function isValidPublisherId(value: string | undefined): value is string {
 }
 
 export function getAdSenseConfig(): AdSenseConfig {
-  const rawPubId = process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID?.trim();
+  const envPubId = process.env.NEXT_PUBLIC_ADSENSE_PUBLISHER_ID?.trim();
+  const rawPubId =
+    envPubId === "off" || envPubId === "disabled"
+      ? undefined
+      : envPubId || AUTHORIZED_PUBLISHER_ID;
   const publisherId = isValidPublisherId(rawPubId) ? rawPubId : null;
 
   const adsEnabled =
